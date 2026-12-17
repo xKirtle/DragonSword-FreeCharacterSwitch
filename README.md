@@ -11,11 +11,17 @@ Not affiliated with the game's developer or publisher. Use at your own risk.
 
 ## What it changes
 
-The game only lets the active character switch out while its current action allows it (`bSwitchingRange`), and hit
-reactions don't. The mod's native part hooks that one check and turns on the game's own "ignore switching range"
-option, the one it already uses for its signal switches. Everything else still applies: the switch cooldown, a dead
-character, paused actions (cutscenes, hit-stop), switch-blocking buffs and the checks on the incoming character. It
-does no polling and nothing per frame.
+The game has two rules that stop a switch during a hit reaction, and the mod's native part lifts both:
+
+- The active character may only switch out while its current action allows it (`bSwitchingRange`), and hit
+  reactions don't. The mod turns on the game's own "ignore switching range" option, the one it already uses for
+  its signal switches. This covers break and grab.
+- The next character may not switch in while the active one is stunned, knocked down, held or airborne. The mod
+  turns that check off, which also stops the HUD from greying out the switch icon in those states.
+
+Everything else still applies: the switch cooldown, a dead character, paused actions (cutscenes, hit-stop),
+teleporting, switch-blocking buffs and the game's other "switching is disabled" checks. It does no polling and
+nothing per frame.
 
 ## Requirements
 
@@ -44,7 +50,13 @@ to `enabled.txt` (delete it to turn debug mode off), then restart the game. In d
 | --- | --- |
 | End | toggle the mod: high beep = on (default at every start), low beep = off (the game's own rules) |
 
-and each switch the mod allows that the game would have refused is logged to `UE4SS.log`.
+and `UE4SS.log` gets:
+
+- a line for each switch the mod allows that the game would have refused;
+- a trace line for each switch attempt, with the outcome of each check, for example
+  `TrySwitchPC 0 -> 1: refused. Outgoing <character> (state 3); CanSwitchPC(ignoreRange no) no; CanSwitchOut(ignoreRange in no) no: PauseAction yes, in switch range no`.
+  If pressing the switch key while incapacitated adds no trace line at all, the game drops the key press before it
+  reaches the switch code.
 
 ## After a game update
 

@@ -1,6 +1,6 @@
 # Copies the FreeCharacterSwitch mod (native only: dlls/main.dll) into the game's UE4SS Mods folder.
 # The game must be closed to replace the DLL. Debug mode is off by default: -Debug creates debug.txt (End key
-# toggles the mod, and each switch the mod allows is logged); -NoDebug removes it.
+# toggles the mod, and every switch attempt is traced in UE4SS.log); -NoDebug removes it.
 param(
   [string]$GameDir = 'C:\Program Files (x86)\Steam\steamapps\common\DragonSword  Awakening',
   [switch]$Debug,
