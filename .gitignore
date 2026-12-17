@@ -1,0 +1,6 @@
+*.log
+/build/
+native/build/
+.vscode/
+# release attachment (too big for the repo)
+media/*.mp4
