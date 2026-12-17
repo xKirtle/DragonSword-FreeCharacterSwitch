@@ -1,45 +1,69 @@
-# Free Character Switch (DragonSword: Awakening)
+# DragonSword Awakening: Free Character Switch
 
-Switch characters mid-fight even while the current one is incapacitated: stunned, knocked down, airborne, frozen,
-broken or grabbed.
+An unofficial mod for **DragonSword Awakening** (Steam, Windows) that lets you switch characters mid-fight even while
+the current one is incapacitated: stunned, knocked down, airborne, frozen, broken or grabbed. The game normally
+refuses the switch until the hit reaction is over.
 
 ![Vanilla vs. Free Character Switch: the boar breaks and launches the character; with the mod the next character
 switches in right away instead of after the knockdown](media/comparison.gif)
 
+Not affiliated with the game's developer or publisher. Use at your own risk.
+
+## What it changes
+
 The game only lets the active character switch out while its current action allows it (`bSwitchingRange`), and hit
-reactions don't. Free Character Switch turns on the game's own "ignore switching range" option for every switch, so
-everything else still applies: the switch cooldown, a dead character, paused actions (cutscenes, hit-stop) and
-switch-blocking buffs.
+reactions don't. The mod's native part hooks that one check and turns on the game's own "ignore switching range"
+option, the one it already uses for its signal switches. Everything else still applies: the switch cooldown, a dead
+character, paused actions (cutscenes, hit-stop), switch-blocking buffs and the checks on the incoming character. It
+does no polling and nothing per frame.
 
-### Debug mode
+## Requirements
 
-Off by default. Turn it on with `.\tools\install.ps1 -Debug` (it creates `Mods/FreeCharacterSwitch/debug.txt`; delete
-that file or use `-NoDebug` to turn it off). In debug mode:
-
-- **End** toggles the mod in game: high beep = on (default at every start), low beep = off (the game's own rules),
-  to compare a scenario with and without the mod;
-- each switch the mod allows that the game would have refused is logged to `UE4SS.log`.
+- DragonSword Awakening on Steam (Windows).
+- [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) **4.x** (tested with 4.0.0).
 
 ## Install
 
-Needs UE4SS 4.0 (the same setup as the other DragonSword mods). Close the game, then:
+1. **Install UE4SS** if you don't have it: download the latest 4.x release from the UE4SS GitHub page and extract it
+   into the game's `DS\Binaries\Win64` folder (next to `DSClient-Win64-Shipping.exe`). In Steam: right-click the
+   game, **Manage > Browse local files**, then open `DS\Binaries\Win64`.
+2. **Extract the release zip into the game's folder** (the one with `DS` in it). It puts the mod in
+   `DS\Binaries\Win64\ue4ss\Mods\FreeCharacterSwitch`, with `dlls\main.dll` and `enabled.txt`; both are needed.
+3. **Start the game.**
 
-```powershell
-.\tools\install.ps1          # -Debug turns debug mode on, -NoDebug off (see below)
-```
+To check it loaded, open `DS\Binaries\Win64\ue4ss\UE4SS.log` and look for `[FreeCharacterSwitch] active`.
 
-Native only: `Mods/FreeCharacterSwitch/dlls/main.dll` + `enabled.txt`. To uninstall, delete `Mods/FreeCharacterSwitch`.
-`UE4SS.log` shows `[FreeCharacterSwitch] active` when it loaded; after a game update that moves the hooked function
-it says the pattern was not found and leaves the game untouched.
+To uninstall, delete the `FreeCharacterSwitch` folder (or `enabled.txt` in it).
 
-## Status
+## Settings
 
-- [x] Airborne: switching works
-- [ ] Stun, knockdown, freeze, break
-- [ ] Grabbed by a boss
-- [ ] Switching the incapacitated character back in; cooldown still applies
+Nothing to configure, and no keys by default. For testing there is a debug mode: create an empty `debug.txt` next
+to `enabled.txt` (delete it to turn debug mode off), then restart the game. In debug mode:
 
-## Build
+| Key | Does |
+| --- | --- |
+| End | toggle the mod: high beep = on (default at every start), low beep = off (the game's own rules) |
 
-See `native/CMakeLists.txt` (RE-UE4SS v4.0.0, 30afe5ff; needs Rust on the PATH). Keep the build folder on a short
-path: MSVC's tools still fail past 260 characters. Research notes and addresses: [FINDINGS.md](FINDINGS.md).
+and each switch the mod allows that the game would have refused is logged to `UE4SS.log`.
+
+## After a game update
+
+The native part finds the game's switch check by byte pattern. If an update moves it, `UE4SS.log` says
+`pattern CanSwitchOut not found (game updated?): mod inactive` and the game runs unmodded.
+
+## Development
+
+The native part is a UE4SS C++ mod in `native/` (Visual Studio 2022 with the C++ workload, Rust, and RE-UE4SS at
+the commit of the game's UE4SS, v4.0.0 30afe5ff):
+
+    cmake -B native/build -S native -G "Visual Studio 17 2022" -A x64 -DRE_UE4SS_DIR=<RE-UE4SS checkout>
+    cmake --build native/build --config Game__Shipping__Win64 --target FreeCharacterSwitchNative
+
+Keep the checkout on a short path: MSVC's tools still fail past 260 characters. `tools\install.ps1` copies the DLL
+into the game (`-Debug` creates `debug.txt`, `-NoDebug` removes it). Close the game first to replace the DLL.
+
+How the game's switching works, with addresses: [FINDINGS.md](FINDINGS.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
